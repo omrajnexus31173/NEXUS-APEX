@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="nexus" x1="8" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8e6bf0"/>
+      <stop offset="1" stop-color="#6742d1"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#nexus)"/>
+  <path d="M17 47V17h8l22 21V17h7v30h-8L24 26v21h-7Z" fill="#fff"/>
+</svg>
