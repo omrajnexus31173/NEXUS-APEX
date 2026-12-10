@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export async function POST(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !anonKey) return NextResponse.json({ error: 'Supabase authentication is not configured.' }, { status: 503 });
+  if (!url || !anonKey) return NextResponse.json({ error: 'Your account connection is unavailable. Please try again later.' }, { status: 503 });
   const jar = await cookies();
   const db = createServerClient(url, anonKey, { cookies: {
     getAll: () => jar.getAll(),
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const { data: { user }, error: authError } = await db.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: 'Sign in to use Nexus AI.' }, { status: 401 });
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: 'Nexus AI is not configured. Add OPENAI_API_KEY to the server environment.' }, { status: 503 });
+  if (!apiKey) return NextResponse.json({ error: 'Nexus AI is temporarily unavailable. Please try again later.' }, { status: 503 });
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Request body must be JSON.' }, { status: 400 }); }
   if (!body || typeof body !== 'object' || !('message' in body) || typeof body.message !== 'string') return NextResponse.json({ error: 'A message is required.' }, { status: 400 });
