@@ -8,21 +8,7 @@ function json(status: number, body: Record<string, unknown>) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-function readAuthTime(token: string): number | null {
-  try {
-    const payload = token.split('.')[1];
-    if (!payload) return null;
-    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
-    const claims = JSON.parse(Buffer.from(normalized, 'base64').toString('utf8')) as { auth_time?: unknown };
-    const authTime = Number(claims.auth_time);
-    return Number.isFinite(authTime) ? authTime : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: NextRequest) {
-  // Prevent cross-site form/fetch submissions. The route is same-origin only.
   const origin = request.headers.get('origin');
   if (!origin || origin !== request.nextUrl.origin) {
     return json(403, { error: 'This deletion request must come from the NEXUS APEX site.' });
@@ -30,22 +16,24 @@ export async function POST(request: NextRequest) {
 
   const authorization = request.headers.get('authorization') ?? '';
   const accessToken = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
-  if (!accessToken) return json(401, { error: 'A recently re-authenticated session is required.' });
+  if (!accessToken) return json(401, { error: 'Sign in again before deleting your account.' });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !supabaseKey) return json(503, { error: 'Account deletion is not configured.' });
 
-  // This is the exact access token returned by signInWithPassword, not a potentially
-  // stale cookie session. getUser(token) validates it with Supabase Auth before use.
   const verifier = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: { user }, error: userError } = await verifier.auth.getUser(accessToken);
-  if (userError || !user) return json(401, { error: 'Your re-authenticated session could not be verified. Sign in again.' });
+  if (userError || !user) return json(401, { error: 'Your session could not be verified. Sign in again.' });
 
-  const authTime = readAuthTime(accessToken);
-  const now = Math.floor(Date.now() / 1000);
-  if (authTime === null || authTime > now + 30 || now - authTime > 5 * 60) {
-    return json(401, { error: 'Recent password re-authentication is required. Re-enter your password and try again.' });
+  let body: { password?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json(400, { error: 'A password re-authentication is required.' });
+  }
+  if (typeof body.password !== 'string' || body.password.length === 0) {
+    return json(400, { error: 'Enter your account password to confirm deletion.' });
   }
 
   let response: Response;
@@ -57,7 +45,7 @@ export async function POST(request: NextRequest) {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      body: '{}',
+      body: JSON.stringify({ password: body.password }),
       cache: 'no-store',
     });
   } catch {

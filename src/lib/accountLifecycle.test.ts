@@ -29,8 +29,8 @@ describe('account session lifecycle',()=>{
  });
  it('requires matching-user re-authentication before calling registered deletion',async()=>{
   const events:string[]=[];
-  await deleteRegisteredAccount({userId:'owner-a',email:'a@example.test',password:'correct-password',reauthenticate:async(email,password)=>{events.push(`reauth:${email}:${password}`);return {userId:'owner-a',accessToken:'fresh-token'}},requestDeletion:async(token)=>{events.push(`delete:${token}`);return {success:true}}});
-  expect(events).toEqual(['reauth:a@example.test:correct-password','delete:fresh-token']);
+  await deleteRegisteredAccount({userId:'owner-a',email:'a@example.test',password:'correct-password',reauthenticate:async(email,password)=>{events.push(`reauth:${email}:${password}`);return {userId:'owner-a',accessToken:'fresh-token'}},requestDeletion:async(token,password)=>{events.push(`delete:${token}:${password}`);return {success:true}}});
+  expect(events).toEqual(['reauth:a@example.test:correct-password','delete:fresh-token:correct-password']);
  });
  it('never invokes registered deletion when re-authentication resolves to another user',async()=>{
   const requestDeletion=vi.fn(async()=>({success:true}));
@@ -39,7 +39,7 @@ describe('account session lifecycle',()=>{
  });
  it('does not delete when password re-authentication returns no fresh access token',async()=>{
   const requestDeletion=vi.fn(async()=>({success:true}));
-  await expect(deleteRegisteredAccount({userId:'owner-a',email:'a@example.test',password:'password',reauthenticate:async()=>({userId:'owner-a'}),requestDeletion})).rejects.toThrow('did not return a fresh session');
+  await expect(deleteRegisteredAccount({userId:'owner-a',email:'a@example.test',password:'password',reauthenticate:async()=>({userId:'owner-a'}),requestDeletion})).rejects.toThrow('active session could not be verified');
   expect(requestDeletion).not.toHaveBeenCalled();
  });
  it('reports remote deletion failures without claiming success',async()=>{

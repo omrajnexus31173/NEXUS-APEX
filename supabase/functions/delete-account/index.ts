@@ -12,14 +12,6 @@ type SavedObject = { bucket: string; path: string; body: Uint8Array; contentType
 function json(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
-function jwtClaims(token: string): Record<string, unknown> | null {
-  try {
-    const part = token.split(".")[1];
-    if (!part) return null;
-    const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
-    return JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
-  } catch { return null; }
-}
 async function listOwnedObjects(admin: ReturnType<typeof createClient>, bucket: string, ownerId: string): Promise<Array<{ path: string; contentType: string }>> {
   const found: Array<{ path: string; contentType: string }> = [];
   async function walk(folder: string): Promise<void> {
@@ -68,12 +60,17 @@ Deno.serve(async (request) => {
   const { data: { user }, error: userError } = await verifier.auth.getUser(accessToken);
   if (userError || !user) return json(401, { error: "Your session could not be verified. Sign in again." });
 
-  // getUser validates the JWT signature; auth_time is checked only after that verification.
-  const claims = jwtClaims(accessToken);
-  const authTime = Number(claims?.auth_time);
-  const now = Math.floor(Date.now() / 1000);
-  if (claims?.sub !== user.id || !Number.isFinite(authTime) || authTime > now + 30 || now - authTime > 5 * 60) {
-    return json(401, { error: "Recent authentication is required. Re-enter your password and try again." });
+  // Authentication identity comes only from the signature-verified bearer token.
+  // Re-check the entered password against Auth now, scoped to that verified identity.
+  let body: { password?: unknown };
+  try { body = await request.json(); } catch { return json(400, { error: "Password re-authentication is required." }); }
+  if (typeof body.password !== "string" || body.password.length === 0 || !user.email) {
+    return json(400, { error: "Enter your account password to confirm deletion." });
+  }
+  const reauthClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: reauthData, error: reauthError } = await reauthClient.auth.signInWithPassword({ email: user.email, password: body.password });
+  if (reauthError || !reauthData.user || reauthData.user.id !== user.id || !reauthData.session) {
+    return json(401, { error: "Password re-authentication failed. Check your password and try again." });
   }
 
   const saved: SavedObject[] = [];
