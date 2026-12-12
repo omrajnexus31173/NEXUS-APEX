@@ -20,12 +20,12 @@ export default function AccountDangerZone({ userId, email, guest, onLogout, onAc
     setError('');
   }
 
-  async function requestServerDeletion(): Promise<{ success: boolean; error?: unknown }> {
+  async function requestServerDeletion(accessToken: string): Promise<{ success: boolean; error?: unknown }> {
     let response: Response;
     try {
       response = await fetch('/api/account/delete', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: '{}',
         credentials: 'same-origin',
         cache: 'no-store',
@@ -81,7 +81,7 @@ export default function AccountDangerZone({ userId, email, guest, onLogout, onAc
         password,
         reauthenticate: async (accountEmail, accountPassword) => {
           const { data, error: reauthError } = await client.auth.signInWithPassword({ email: accountEmail, password: accountPassword });
-          return { userId: data.user?.id ?? null, error: reauthError ?? undefined };
+          return { userId: data.user?.id ?? null, accessToken: data.session?.access_token ?? null, error: reauthError ?? undefined };
         },
         requestDeletion: requestServerDeletion,
       });

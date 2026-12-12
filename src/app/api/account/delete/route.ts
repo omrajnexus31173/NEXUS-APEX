@@ -1,5 +1,4 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -29,29 +28,21 @@ export async function POST(request: NextRequest) {
     return json(403, { error: 'This deletion request must come from the NEXUS APEX site.' });
   }
 
+  const authorization = request.headers.get('authorization') ?? '';
+  const accessToken = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+  if (!accessToken) return json(401, { error: 'A recently re-authenticated session is required.' });
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !supabaseKey) return json(503, { error: 'Account deletion is not configured.' });
 
-  const cookieStore = await cookies();
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
-    cookies: {
-      getAll() { return cookieStore.getAll(); },
-      setAll(values: Array<{ name: string; value: string; options?: import('@supabase/ssr').CookieOptions }>) {
-        for (const { name, value, options } of values) cookieStore.set(name, value, options);
-      },
-    },
-  });
+  // This is the exact access token returned by signInWithPassword, not a potentially
+  // stale cookie session. getUser(token) validates it with Supabase Auth before use.
+  const verifier = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: { user }, error: userError } = await verifier.auth.getUser(accessToken);
+  if (userError || !user) return json(401, { error: 'Your re-authenticated session could not be verified. Sign in again.' });
 
-  // getUser validates the session against Supabase Auth. Never accept a caller-supplied user ID.
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) return json(401, { error: 'Your session could not be verified. Sign in again.' });
-  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError || !session || session.user.id !== user.id) {
-    return json(401, { error: 'Your active session could not be confirmed. Sign in again.' });
-  }
-
-  const authTime = readAuthTime(session.access_token);
+  const authTime = readAuthTime(accessToken);
   const now = Math.floor(Date.now() / 1000);
   if (authTime === null || authTime > now + 30 || now - authTime > 5 * 60) {
     return json(401, { error: 'Recent password re-authentication is required. Re-enter your password and try again.' });
@@ -63,7 +54,7 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: {
         apikey: supabaseKey,
-        Authorization: `Bearer ${session.access_token}`,
+        Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
       body: '{}',
