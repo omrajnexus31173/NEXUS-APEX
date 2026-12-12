@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="apex-primary" x1="21" y1="72" x2="77" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#6338D2"/><stop offset=".52" stop-color="#416AF0"/><stop offset="1" stop-color="#31B9D8"/></linearGradient>
+    <linearGradient id="apex-orbit" x1="17" y1="70" x2="88" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#8A58EA"/><stop offset=".58" stop-color="#477CF4"/><stop offset="1" stop-color="#4CCDE1"/></linearGradient>
+  </defs>
+  <path d="M17.2 66.8C19.2 42.9 36.9 21.1 59 17.4c13.8-2.3 25.7 3.9 29.3 15.4M83.5 61.5C77.8 78.2 63.3 86 46.7 83.4c-12.4-1.9-22.5-8.2-28.2-16.6" stroke="url(#apex-orbit)" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M28 70V31.5c0-2.7 3.2-4.1 5.2-2.2L68.8 68c1.9 1.9 5.2.5 5.2-2.2V29" stroke="url(#apex-primary)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="17.4" cy="67" r="3.1" fill="#8958E9"/><circle cx="88.2" cy="33" r="3.1" fill="#46C6DE"/><circle cx="46.5" cy="83.4" r="2.8" fill="#477CF4"/>
+</svg>
