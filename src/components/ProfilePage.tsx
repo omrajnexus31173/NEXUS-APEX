@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownToLine, Camera, Check, CircleUserRound, LoaderCircle, MapPin, ShieldCheck, Sparkles, Upload, UserRoundPen } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import AccountDangerZone from '@/components/AccountDangerZone';
 
 type Profile = {
   display_name: string; full_name: string; bio: string; date_of_birth: string; location: string;
@@ -18,7 +19,7 @@ function splitList(value:string){return value.split(',').map(x=>x.trim()).filter
 function strings(value:unknown){return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string'):[]}
 function completion(p:Profile){const fields=[p.display_name,p.full_name,p.bio,p.location,p.education,p.occupation,p.skills.length>0,p.interests.length>0,p.avatar_path];return Math.round(fields.filter(Boolean).length/fields.length*100)}
 
-export default function ProfilePage({userId,email,guest,onToast,onDisplayName}:{userId:string|null;email:string;guest:boolean;onToast?:(message:string)=>void;onDisplayName?:(name:string)=>void}){
+export default function ProfilePage({userId,email,guest,onToast,onDisplayName,onLogout,onAccountDeleted}:{userId:string|null;email:string;guest:boolean;onToast?:(message:string)=>void;onDisplayName?:(name:string)=>void;onLogout:()=>void;onAccountDeleted:(message:string)=>void}){
  const [profile,setProfile]=useState<Profile>(EMPTY);const [avatarUrl,setAvatarUrl]=useState('');const [skillsText,setSkillsText]=useState('');const [interestsText,setInterestsText]=useState('');const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [error,setError]=useState('');const [message,setMessage]=useState('');const [guestAvailable,setGuestAvailable]=useState(false);const [migrating,setMigrating]=useState(false);const [migrationSummary,setMigrationSummary]=useState('');
  const progress=useMemo(()=>completion(profile),[profile]);
  const load=useCallback(async()=>{
@@ -68,5 +69,6 @@ export default function ProfilePage({userId,email,guest,onToast,onDisplayName}:{
  <aside className="profile-side"><section className="profile-card profile-preferences"><div className="profile-section-title"><span><Sparkles size={17}/></span><div><small>YOUR WORKSPACE</small><h2>Preferences</h2></div></div><label>Workspace rhythm<select value={String(profile.preferences.rhythm??'balanced')} onChange={e=>change('preferences',{...profile.preferences,rhythm:e.target.value})}><option value="balanced">Balanced</option><option value="focused">Focused</option><option value="flexible">Flexible</option></select></label><label>Week starts<select value={String(profile.preferences.weekStarts??'monday')} onChange={e=>change('preferences',{...profile.preferences,weekStarts:e.target.value})}><option value="monday">Monday</option><option value="sunday">Sunday</option></select></label><p>Preferences are private to your profile and saved with it.</p><div className="profile-privacy"><ShieldCheck size={17}/><span>Only your signed-in account can read or edit its cloud profile.</span></div></section>
  {userId&&guestAvailable&&<section className="profile-card profile-migration"><div className="profile-section-title"><span><ArrowDownToLine size={17}/></span><div><small>OPTIONAL · REVIEW BEFORE MOVING</small><h2>Guest data found</h2></div></div><p>Guest profile fields fill only blank account fields. Supported local records are inserted as new account records; existing records are never updated. Failed or unsupported entries are reported.</p><button className="profile-migrate" onClick={()=>void migrateGuest()} disabled={migrating}>{migrating?<LoaderCircle className="spin" size={15}/>:<ArrowDownToLine size={15}/>} {migrating?'Migrating…':'Review and migrate guest data'}</button>{migrationSummary&&<p className="profile-migration-result" role="status">{migrationSummary}</p>}</section>}
  <div className="profile-save-card"><span>Changes stay private to this profile.</span><button className="profile-save" onClick={()=>void save()} disabled={saving}>{saving?<LoaderCircle className="spin" size={15}/>:<Check size={15}/>} {saving?'Saving…':'Save profile'}</button></div></aside></div>
+ <AccountDangerZone userId={userId} email={email} guest={guest} onLogout={onLogout} onAccountDeleted={onAccountDeleted}/>
  </main>;
 }
