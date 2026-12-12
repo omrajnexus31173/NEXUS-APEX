@@ -2,8 +2,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
 };
 const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
 type SavedObject = { bucket: string; path: string; body: Uint8Array; contentType: string };
@@ -50,7 +51,7 @@ async function restoreObjects(admin: ReturnType<typeof createClient>, objects: S
 }
 
 Deno.serve(async (request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
 
   const authorization = request.headers.get("Authorization") ?? "";
