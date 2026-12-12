@@ -5,11 +5,10 @@ export async function performLogout(options:{isAuthenticated:boolean;signOut:()=
   options.storage.removeItem('nexus-guest-mode');
 }
 
-export async function deleteRegisteredAccount(options:{userId:string;email:string;password:string;reauthenticate:(email:string,password:string)=>Promise<{userId:string|null;accessToken?:string|null;error?:unknown}>;requestDeletion:(accessToken:string)=>Promise<{success:boolean;error?:unknown}>}):Promise<void>{
+export async function deleteRegisteredAccount(options:{userId:string;email:string;password:string;reauthenticate:(email:string,password:string)=>Promise<{userId:string|null;error?:unknown}>;requestDeletion:()=>Promise<{success:boolean;error?:unknown}>}):Promise<void>{
   const reauth=await options.reauthenticate(options.email,options.password);
   if(reauth.error||reauth.userId!==options.userId)throw new Error('Re-authentication failed. Check your password and try again.');
-  if(!reauth.accessToken)throw new Error('Re-authentication succeeded but no active access token was available. Sign in again and retry.');
-  const result=await options.requestDeletion(reauth.accessToken);
+  const result=await options.requestDeletion();
   if(result.error)throw result.error instanceof Error?result.error:new Error('Secure account deletion failed. Your account remains active.');
   if(!result.success)throw new Error('The account deletion service did not confirm completion.');
 }
