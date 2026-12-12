@@ -208,3 +208,50 @@
 :root[data-theme=dark] .main:has(.hello) .level-card .level-sub{color:#e5e0f7}:root[data-theme=dark] .main:has(.hello) .level-card .xp-line{color:#f2efff}
 .main:has(.hello) .progress-track{background:#dce2ed}.main:has(.hello) .progress-fill{box-shadow:0 0 0 1px #ffffff50 inset}
 :root[data-theme=dark] .main:has(.hello) .progress-track{background:#171b2a;border:1px solid #515a72}
+/* Dashboard card contrast: card surfaces and copy are paired deliberately in each theme. */
+.main[data-dashboard=true] .progress-card{min-height:154px;padding:17px 18px}
+.main[data-dashboard=true] .progress-card:nth-child(1){background:linear-gradient(125deg,#f0eaff 0%,#eaf0ff 58%,#e4f7f5 100%);border-color:#c9b9f2;box-shadow:0 10px 24px #3b2c6518,inset 0 1px #fff}
+.main[data-dashboard=true] .progress-card:nth-child(2){background:linear-gradient(125deg,#eaf8f1 0%,#f4f7ff 70%,#edf4ff 100%);border-color:#bfdcca;box-shadow:0 10px 24px #263e3212,inset 0 1px #fff}
+.main[data-dashboard=true] .progress-card:nth-child(3){background:linear-gradient(125deg,#fff5df 0%,#fff2e9 56%,#f9effa 100%);border-color:#ead3a3;box-shadow:0 10px 24px #49371c12,inset 0 1px #fff}
+.main[data-dashboard=true] .progress-card :is(.hero-kicker,.level-title,.level-sub,.xp-line,.progress-head h3,.progress-head>span,.mission-item,.mission-item strong,.achievement-copy strong,.achievement-copy small,.progress-disclaimer){color:#293149!important;opacity:1!important}
+.main[data-dashboard=true] .progress-card .hero-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;color:#4b3a78!important}
+.main[data-dashboard=true] .progress-card .level-title,.main[data-dashboard=true] .progress-card .progress-head h3{font-size:14px;font-weight:800;color:#20263a!important}
+.main[data-dashboard=true] .progress-card .level-sub,.main[data-dashboard=true] .progress-card .progress-head>span,.main[data-dashboard=true] .progress-card .mission-item,.main[data-dashboard=true] .progress-card .achievement-copy small,.main[data-dashboard=true] .progress-card .progress-disclaimer{font-size:11px;color:#454c60!important}
+.main[data-dashboard=true] .progress-card .xp-line{font-size:10px;font-weight:800;color:#35364d!important}
+.main[data-dashboard=true] .level-emblem{color:#fff!important;background:linear-gradient(145deg,#7852dc,#4d77d7);box-shadow:0 6px 14px #57439a55}
+.main[data-dashboard=true] .xp-track{height:8px;background:#d1d8e7;border:1px solid #b7c0d3;box-shadow:inset 0 1px 2px #4b557322}
+.main[data-dashboard=true] .xp-track span{background:linear-gradient(90deg,#6945d0,#3985f7,#1ca5a6);box-shadow:0 0 9px #3978d166}
+.main[data-dashboard=true] .mission-list{gap:9px}.main[data-dashboard=true] .mission-item{min-height:30px;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;font-weight:650}
+.main[data-dashboard=true] .mission-glyph{width:27px;height:27px;border-color:#a9cbb8;background:#fff;color:#267a58;box-shadow:0 2px 5px #253d3114}
+.main[data-dashboard=true] .mission-item strong{padding:5px 7px;border:1px solid #b9d7c6;border-radius:7px;background:#e2f3e9;color:#235e43!important;font-size:9px;font-weight:850;letter-spacing:.04em}
+.main[data-dashboard=true] .achievement-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.main[data-dashboard=true] .achievement-item{min-width:0;display:grid;justify-items:start;align-content:start;gap:7px;padding:9px;border:1px solid #e4cf9f;border-radius:11px;background:#fffaf0;box-shadow:0 3px 8px #42351a10}
+.main[data-dashboard=true] .achievement-badge{width:32px;height:32px;border-radius:10px;border:1px solid #d4a844;background:linear-gradient(145deg,#fff0b8,#ffe3a0);color:#76500a;font-size:15px;filter:none;opacity:1;box-shadow:0 3px 7px #7c5b2024}
+.main[data-dashboard=true] .achievement-badge.locked{background:linear-gradient(145deg,#e8ebf2,#dce2ec);border-color:#aab4c5;color:#4b5870;filter:none;opacity:1}
+.main[data-dashboard=true] .achievement-badge svg{width:15px;height:15px;stroke-width:2.5}
+.main[data-dashboard=true] .achievement-copy{display:grid;gap:3px;min-width:0}.main[data-dashboard=true] .achievement-copy strong{font-size:10px;font-weight:850;color:#292f43!important}.main[data-dashboard=true] .achievement-copy small{font:10px/1.4 Manrope,sans-serif;color:#51576a!important}
+.main[data-dashboard=true] .progress-disclaimer{font-size:10px;line-height:1.45;color:#53586b!important;margin-top:10px}
+.main[data-dashboard=true] .progress-head>svg{color:#8a5b00!important;stroke:#8a5b00!important;filter:drop-shadow(0 1px 1px #fff)}
+.main[data-dashboard=true] :is(.panel-head p,.blank,.time,.event-meta,.mini-stat small,.metric-top,.metric-sub,.panel .agenda-item,.panel small){color:#4d566b;opacity:1}
+.main[data-dashboard=true] .blank{font-size:12px;color:#4d566b;padding:24px 16px}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card:nth-child(1){background:linear-gradient(125deg,#292143 0%,#303766 58%,#1c4852 100%);border-color:#756bb1;box-shadow:0 12px 30px #0005,inset 0 1px #ffffff20}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card:nth-child(2){background:linear-gradient(125deg,#193b36 0%,#202f46 66%,#252b48 100%);border-color:#4c7568;box-shadow:0 12px 30px #0005,inset 0 1px #ffffff18}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card:nth-child(3){background:linear-gradient(125deg,#493522 0%,#3d2c43 58%,#302946 100%);border-color:#8d6945;box-shadow:0 12px 30px #0005,inset 0 1px #ffffff1c}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card :is(.hero-kicker,.level-title,.level-sub,.xp-line,.progress-head h3,.progress-head>span,.mission-item,.mission-item strong,.achievement-copy strong,.achievement-copy small,.progress-disclaimer){color:#f5f6ff!important;opacity:1!important}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card .hero-kicker{color:#e4dcff!important}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card .level-sub,:root[data-theme=dark] .main[data-dashboard=true] .progress-card .progress-head>span,:root[data-theme=dark] .main[data-dashboard=true] .progress-card .mission-item,:root[data-theme=dark] .main[data-dashboard=true] .progress-card .achievement-copy small,:root[data-theme=dark] .main[data-dashboard=true] .progress-card .progress-disclaimer{color:#e2e6f3!important}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-card .xp-line{color:#f4f0ff!important}
+:root[data-theme=dark] .main[data-dashboard=true] .mission-glyph{color:#aaf0c9;background:#203e38;border-color:#5b9b7a}
+:root[data-theme=dark] .main[data-dashboard=true] .mission-item strong{color:#d6ffe7!important;background:#224d3d;border-color:#5aa47d}
+:root[data-theme=dark] .main[data-dashboard=true] .xp-track{background:#151a29;border-color:#59627d}
+:root[data-theme=dark] .main[data-dashboard=true] .xp-track span{background:linear-gradient(90deg,#b8a0ff,#6bb5ff,#5be3ce);box-shadow:0 0 12px #80caff88}
+:root[data-theme=dark] .main[data-dashboard=true] .achievement-item{background:#342d3d;border-color:#816443;box-shadow:0 3px 9px #0004}
+:root[data-theme=dark] .main[data-dashboard=true] .achievement-badge{background:linear-gradient(145deg,#5b4922,#493a20);border-color:#d4ae55;color:#ffe29a;box-shadow:0 3px 8px #0004}
+:root[data-theme=dark] .main[data-dashboard=true] .achievement-badge.locked{background:linear-gradient(145deg,#303a4e,#283143);border-color:#64728c;color:#d9e2f2}
+:root[data-theme=dark] .main[data-dashboard=true] .achievement-copy strong{color:#fff4d8!important}
+:root[data-theme=dark] .main[data-dashboard=true] .achievement-copy small{color:#e3e5ee!important}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-disclaimer{color:#e5e7f0!important}
+:root[data-theme=dark] .main[data-dashboard=true] .progress-head>svg{color:#ffd66f!important;stroke:#ffd66f!important;filter:drop-shadow(0 1px 3px #000)}
+:root[data-theme=dark] .main[data-dashboard=true] :is(.panel-head p,.blank,.time,.event-meta,.mini-stat small,.metric-top,.metric-sub,.panel .agenda-item,.panel small){color:#d6dbea;opacity:1}
+:root[data-theme=dark] .main[data-dashboard=true] .blank{color:#dce1ef}
+@media(max-width:520px){.main[data-dashboard=true] .achievement-row{gap:5px}.main[data-dashboard=true] .achievement-item{padding:7px}.main[data-dashboard=true] .achievement-copy small{font-size:9px}}
