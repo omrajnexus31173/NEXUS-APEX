@@ -51,6 +51,7 @@ async function restoreObjects(admin: ReturnType<typeof createClient>, objects: S
 }
 
 Deno.serve(async (request) => {
+  try {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
 
@@ -123,5 +124,8 @@ Deno.serve(async (request) => {
       return json(500, { error: restored ? (error instanceof Error ? error.message : "Deletion could not be completed; files were restored.") : "Deletion could not be completed and file restoration was incomplete. Contact support." });
     }
     return json(500, { error: error instanceof Error ? error.message : "Account deletion could not be completed. Your account is unchanged." });
+  }
+  } catch (error) {
+    return json(500, { error: error instanceof Error ? error.message : "The deletion service encountered an unexpected error." });
   }
 });
