@@ -1,0 +1,17 @@
+NEXUS APEX
+YOUR LIFE. ONE SYSTEM.
+
+One last step. Then you're in.
+
+Confirm your email address to finish creating your NEXUS APEX account. Your personal system is almost ready.
+
+VERIFY EMAIL ADDRESS:
+{{ .ConfirmationURL }}
+
+If the link doesn’t open, copy and paste this address into your browser:
+{{ .ConfirmationURL }}
+
+For your security, only verify this address if you started creating a NEXUS APEX account. If you didn’t, you can safely ignore this email.
+
+NEXUS APEX — YOUR LIFE. ONE SYSTEM.
+A more considered space for the things that matter.
